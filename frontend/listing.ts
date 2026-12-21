@@ -1,6 +1,6 @@
 import * as common from "./common";
-import { LitElement, html, css, customElement, property } from 'lit-element';
-import { render } from 'lit-html';
+import { LitElement, html, css, render } from 'lit';
+import { customElement, property } from 'lit/decorators.js';
 
 @customElement('factorio-ticks')
 class FactorioTicks extends LitElement {
