@@ -148,7 +148,7 @@ function should_render_surface(params, surface_name)
   end
 
   -- Strip begin/end spaces from the input.
-  surface_name = string.match(surface_name, "^%s*(.*)%s*$")
+  surface_name = string.match(surface_name, "^%s*(.-)%s*$")
 
   -- Split params.surface into a list of surface names.
   local fields = {}
@@ -156,7 +156,7 @@ function should_render_surface(params, surface_name)
 
   -- Check if the list contains the requested surface name.
   for _, f in ipairs(fields) do
-    if (string.match(f, "^%s*(.*)%s*$") == surface_name) then
+    if (string.match(f, "^%s*(.-)%s*$") == surface_name) then
       return true
     end
   end

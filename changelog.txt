@@ -10,6 +10,7 @@ Date: 2026.12.20
   Bug:
     - Hide clouds from in-game `/mapshot` too, not only from the CLI.
     - Fix CLI renders skipping every tile without entities unless `--minjpgquality` was given.
+    - Fix the surface setting ignoring a surface name followed by a space, as in `nauvis , vulcanus`.
 
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.28
