@@ -336,6 +336,8 @@ function gen_layer(params, tile_size, render_size, world_min, world_max, data_pr
           water_tick = 0,
           -- Hidden per screenshot rather than by toggling surface.show_clouds, which left clouds in shots from in-game /mapshot because it had to be restored before the screenshots were rendered (https://github.com/Palats/mapshot/issues/50).
           hide_clouds = true,
+          -- Fog and the foreground space dust over platforms are atmosphere, like clouds, and obscure a top-down map.
+          hide_fog = true,
           hide_health_bars = true,
         }
       end
