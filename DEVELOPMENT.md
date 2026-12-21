@@ -5,7 +5,7 @@ the checkout.
 
 ## Initial setup
 
-You need to have working installs of git, Go, and NPM.
+You need to have working installs of git, Go (1.26 or later), and NPM.
 
 ```
 git checkout https://github.com/Palats/mapshot.git
