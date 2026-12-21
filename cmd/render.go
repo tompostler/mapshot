@@ -64,7 +64,7 @@ func (rf *RenderFlags) genOverrides() map[string]interface{} {
 	if rf.jpgquality != 0 {
 		ov["jpgquality"] = rf.jpgquality
 	}
-	if rf.jpgquality != -1 {
+	if rf.minjpgquality != -1 {
 		ov["minjpgquality"] = rf.minjpgquality
 	}
 	if rf.surface != "" {

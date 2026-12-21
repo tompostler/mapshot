@@ -8,6 +8,7 @@ Date: 2026.12.20
     - Recognize Factorio 2.0 and Space Age buildings, such as the new rails, space platform hubs and thrusters, in `entities` area mode and when choosing between the normal and minimum JPG quality.
   Bug:
     - Hide clouds from in-game `/mapshot` too, not only from the CLI.
+    - Fix CLI renders skipping every tile without entities unless `--minjpgquality` was given.
 
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.28
