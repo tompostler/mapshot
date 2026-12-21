@@ -3,6 +3,10 @@ Version: 0.0.29
 Date: 2026.12.20
   Changes:
     - Support Factorio 2.1. Factorio 2.0 is no longer supported; use 0.0.28 for it.
+    - Requires Factorio 2.1.23 or later.
+    - Hide entity health bars.
+  Bug:
+    - Hide clouds from in-game `/mapshot` too, not only from the CLI.
 
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.28
