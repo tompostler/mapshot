@@ -1,6 +1,7 @@
 -- All entities of those type will be used to determine the screenshot area (in
 -- area mode = "entities").
 -- From https://wiki.factorio.com/Prototype/Entity
+-- Types added since Factorio 2.0 name their class from https://lua-api.factorio.com/latest/prototypes.html instead.
 local includes = {
   "character-corpse", -- Prototype/CharacterCorpse
   "corpse", -- Prototype/Corpse
@@ -44,8 +45,18 @@ local includes = {
   "programmable-speaker", -- Prototype/ProgrammableSpeaker
   "pump", -- Prototype/Pump
   "radar", -- Prototype/Radar
-  "curved-rail", -- Prototype/CurvedRail
+  "curved-rail-a", -- CurvedRailAPrototype
+  "curved-rail-b", -- CurvedRailBPrototype
+  "half-diagonal-rail", -- HalfDiagonalRailPrototype
   "straight-rail", -- Prototype/StraightRail
+  "legacy-curved-rail", -- LegacyCurvedRailPrototype
+  "legacy-straight-rail", -- LegacyStraightRailPrototype
+  "elevated-curved-rail-a", -- ElevatedCurvedRailAPrototype
+  "elevated-curved-rail-b", -- ElevatedCurvedRailBPrototype
+  "elevated-half-diagonal-rail", -- ElevatedHalfDiagonalRailPrototype
+  "elevated-straight-rail", -- ElevatedStraightRailPrototype
+  "rail-ramp", -- RailRampPrototype
+  "rail-support", -- RailSupportPrototype
   "rail-chain-signal", -- Prototype/RailChainSignal
   "rail-signal", -- Prototype/RailSignal
   "reactor", -- Prototype/Reactor
@@ -72,6 +83,23 @@ local includes = {
   "rocket-silo-rocket", -- Prototype/RocketSiloRocket
   "rocket-silo-rocket-shadow", -- Prototype/RocketSiloRocketShadow
   "speech-bubble", -- Prototype/SpeechBubble
+  "agricultural-tower", -- AgriculturalTowerPrototype
+  "asteroid-collector", -- AsteroidCollectorPrototype
+  "cargo-bay", -- CargoBayPrototype
+  "cargo-landing-pad", -- CargoLandingPadPrototype
+  "display-panel", -- DisplayPanelPrototype
+  "fusion-generator", -- FusionGeneratorPrototype
+  "fusion-reactor", -- FusionReactorPrototype
+  "infinity-cargo-wagon", -- InfinityCargoWagonPrototype
+  "lane-splitter", -- LaneSplitterPrototype
+  "lightning-attractor", -- LightningAttractorPrototype
+  "linked-belt", -- LinkedBeltPrototype
+  "linked-container", -- LinkedContainerPrototype
+  "proxy-container", -- ProxyContainerPrototype
+  "selector-combinator", -- SelectorCombinatorPrototype
+  "space-platform-hub", -- SpacePlatformHubPrototype
+  "thruster", -- ThrusterPrototype
+  "valve", -- ValvePrototype
 }
 
 local excludes = {
@@ -82,8 +110,6 @@ local excludes = {
   "cliff", -- Prototype/Cliff
   "deconstructible-tile-proxy", -- Prototype/DeconstructibleTileProxy
   "entity-ghost", -- Prototype/EntityGhost
-  "particle", -- Prototype/EntityParticle
-  "leaf-particle", -- Prototype/LeafParticle
   -- "<abstract>", -- Prototype/EntityWithHealth
   -- "<abstract>", -- Prototype/Combinator
   -- "<abstract>", -- Prototype/CraftingMachine
@@ -103,22 +129,27 @@ local excludes = {
   -- "<abstract>", -- Prototype/Vehicle
   -- "<abstract>", -- Prototype/RollingStock
   "explosion", -- Prototype/Explosion
-  "flame-thrower-explosion", -- Prototype/FlameThrowerExplosion
   "fire", -- Prototype/FireFlame
   "stream", -- Prototype/FluidStream
-  "flying-text", -- Prototype/FlyingText
   "highlight-box", -- Prototype/HighlightBoxEntity
   "item-entity", -- Prototype/ItemEntity
   "item-request-proxy", -- Prototype/ItemRequestProxy
-  "decorative", -- Prototype/LegacyDecorative
   "particle-source", -- Prototype/ParticleSource
   "projectile", -- Prototype/Projectile
   "resource", -- Prototype/ResourceEntity
   -- "<abstract>", -- Prototype/Smoke
-  "smoke", -- Prototype/SimpleSmoke
   "smoke-with-trigger", -- Prototype/SmokeWithTrigger
   "sticker", -- Prototype/Sticker
   "tile-ghost", -- Prototype/TileGhost
+  "asteroid", -- AsteroidPrototype
+  "capture-robot", -- CaptureRobotPrototype
+  "cargo-pod", -- CargoPodPrototype
+  "lightning", -- LightningPrototype
+  "plant", -- PlantPrototype [wild Gleba flora as well as crops; farms still match through agricultural-tower]
+  "segment", -- SegmentPrototype
+  "segmented-unit", -- SegmentedUnitPrototype [demolishers]
+  "spider-unit", -- SpiderUnitPrototype [pentapods]
+  "temporary-container", -- TemporaryContainerPrototype
 }
 
 return {
