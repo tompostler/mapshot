@@ -1,6 +1,6 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.29
-Date: 2026.12.20
+Date: 2026.12.22
   Changes:
     - Support Factorio 2.1. Factorio 2.0 is no longer supported; use 0.0.28 for it.
     - Requires Factorio 2.1.23 or later.
