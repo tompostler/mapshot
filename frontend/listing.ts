@@ -98,5 +98,7 @@ class MapshotListing extends LitElement {
 fetch('shots.json')
     .then(resp => resp.json())
     .then((shots: common.ShotsJSON) => {
+        // Unlike lit-html 1.x, lit 2+ does not clear the container on first render, so remove the "Loading..." placeholder first.
+        document.body.replaceChildren();
         render(html`<mapshot-listing .shots=${shots}>foo</mapshot-listing>`, document.body);
     });
