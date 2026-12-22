@@ -26,6 +26,10 @@ common.globalCSS(`
         width:30px;
         height:30px;
     }
+    /* Leaflet 1.9.4 blends tiles with plus-lighter to hide seams, which double-brightens the 1px overlap that leafletHack() adds for the same purpose and draws a bright line at every tile edge. */
+    .leaflet-container img.leaflet-tile {
+        mix-blend-mode: normal;
+    }
 `);
 
 /*
