@@ -38,6 +38,11 @@ In the Factorio [console](https://wiki.factorio.com/Console), run:
 
 It will create a website in the Factorio [script output directory](https://wiki.factorio.com/Application_directory#User_data_directory), in a subdirectory called `mapshot/<name>/`. If `<name>` is not specified, a name based on the seed and current tick will be generated (modding API does not gives access to savename, hence no good default naming).
 
+> [!TIP]
+> Turn off `Show animated trees` in the Factorio graphics settings if you want tiles where nothing changed to be identical from one mapshot to the next, for example to skip uploading them again.
+> Otherwise, trees sway and nearly every tile containing one differs.
+> The CLI does this by itself, without changing your settings.
+
 ### With the CLI
 
 To generate a mapshot:
@@ -50,6 +55,9 @@ where `savename` is the name of the save you want to render. It will not modify 
 This commands takes the list of mods to load from the current active list in Factorio config - not the list of mods which were used when the save was created. This can lead to inconsistent renders; see https://github.com/Palats/mapshot/issues/20.
 
 If your Factorio data dir or binary location are not detected automatically, you can specify them with `--factorio_datadir` and `--factorio_binary`. You can also override the rendering parameters - see CLI help for the specific flag names.
+
+Trees do not sway in CLI renders, so that tiles where nothing changed are identical from one render to the next.
+For this, Factorio runs with a temporary copy of your `config.ini`; to use a config of your own instead, pass `--factorio_extra_args "--config <path>"`.
 
 Steam version of Factorio is not supported for now - see https://github.com/Palats/mapshot/issues/21 for more details. If you have only a Steam version, you can still get a standalone version on factorio.com by linking your Steam account.
 

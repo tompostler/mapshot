@@ -165,6 +165,14 @@ func render(ctx context.Context, factorioSettings *factorio.Settings, rf *Render
 		"--mod-directory", dstMods,
 	}
 
+	configArgs, err := fact.RenderConfigArgs(filepath.Join(tmpdir, "config.ini"))
+	if errors.Is(err, os.ErrNotExist) {
+		fmt.Println("No Factorio config found; trees will sway, so their tiles will differ between renders.")
+	} else if err != nil {
+		return err
+	}
+	factorioArgs = append(factorioArgs, configArgs...)
+
 	execCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	errCh := make(chan error)

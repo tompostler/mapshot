@@ -118,6 +118,59 @@ func (f *Factorio) FindSaveFile(name string) (string, error) {
 	return "", os.ErrNotExist
 }
 
+// treeSwaySetting is the Factorio graphics setting which makes trees sway.
+const treeSwaySetting = "show-tree-distortion"
+
+// RenderConfigArgs writes to dst a copy of the Factorio config adjusted for rendering, and returns the arguments making Factorio use it.
+// It returns no arguments if the user already picks a config through the extra args.
+// The error matches os.ErrNotExist if there is no config to copy.
+// See docs/render-config.md for why this is a config file.
+func (f *Factorio) RenderConfigArgs(dst string) ([]string, error) {
+	for _, arg := range f.extraArgs {
+		if arg == "-c" || arg == "--config" || strings.HasPrefix(arg, "--config=") {
+			glog.Infof("config specified in extra args, not creating one")
+			return nil, nil
+		}
+	}
+
+	src := filepath.Join(f.DataDir(), "config", "config.ini")
+	raw, err := os.ReadFile(src)
+	if err != nil {
+		return nil, fmt.Errorf("unable to read factorio config: %w", err)
+	}
+	if err := os.WriteFile(dst, []byte(disableTreeSway(string(raw))), 0600); err != nil {
+		return nil, fmt.Errorf("unable to write factorio config: %w", err)
+	}
+	glog.Infof("created config %q from %q", dst, src)
+	return []string{"--config", dst}, nil
+}
+
+// disableTreeSway returns the given config.ini content with tree sway turned off and everything else unchanged.
+func disableTreeSway(config string) string {
+	const section = "[graphics]"
+	if !strings.HasSuffix(config, "\n") {
+		config += "\n"
+	}
+
+	var out strings.Builder
+	found := false
+	for line := range strings.Lines(config) {
+		// Drop any existing value, so that the one added below is the only one.
+		if key, _, ok := strings.Cut(line, "="); ok && strings.TrimSpace(key) == treeSwaySetting {
+			continue
+		}
+		out.WriteString(line)
+		if !found && strings.TrimSpace(line) == section {
+			out.WriteString(treeSwaySetting + "=false\n")
+			found = true
+		}
+	}
+	if !found {
+		out.WriteString(section + "\n" + treeSwaySetting + "=false\n")
+	}
+	return out.String()
+}
+
 // Run factorio.
 func (f *Factorio) Run(ctx context.Context, args []string) error {
 	args = append(append([]string{}, args...), f.extraArgs...)

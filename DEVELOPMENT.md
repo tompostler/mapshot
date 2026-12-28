@@ -46,6 +46,10 @@ from your Factorio `mods/` directory under the name `mapshot`.
 
 This will run Factorio with customized list of mods, including the mapshot mod - using links directly to the repository, so changes will be visible in Factorio after reload a save. Don't forget that generated content will not be automatically updated.
 
+## Design notes
+
+- [docs/render-config.md](docs/render-config.md): why `render` runs Factorio with its own config.
+
 ## Regenerating files
 
 To have a clean build, multiple files need to be generated. This can by done by calling:
