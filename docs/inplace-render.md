@@ -28,6 +28,32 @@ The in-game `/mapshot` command cannot render in place, because the modding API c
 
 It only pays off because the CLI also stops trees from swaying; see [render-config.md](render-config.md) for the numbers.
 
+## The hash
+
+Each hash is the CRC-32 of the image file, as 8 hex characters.
+Its only job is to give a new version of a tile a new URL, so nothing about it needs to be secure.
+It also does not decide whether a tile changed: the CLI compares the full contents for that.
+
+**32 bits are enough**, because the tile path is also part of the URL, so different tiles can share a hash.
+A collision only matters between two versions of the same tile, which has a chance of about 1 in 4.3 billion each time a tile changes.
+The result would be one outdated tile until the cache expires or the tile changes again.
+
+**Longer hashes have a cost**, because the viewer downloads the hash of every tile before showing the map.
+For a map of 3,111 tiles, `tiles.json` is about 60 KB, and full SHA-256 hashes would make it about four times larger.
+
+These are the algorithms considered, all from the Go standard library, timed with a single thread on the 689 MB of that map with an i9-14900HX:
+
+| Algorithm | Time | Verdict |
+|---|---|---|
+| CRC-32 | 0.05 s | Chosen: exactly the size needed, and clearly a checksum |
+| SHA-256, cut down to 32 bits | 0.34 s | Works, but looks like a security measure that was weakened and needs updating one day |
+| MD5, cut down to 32 bits | 0.82 s | Same problem, and slower than SHA-256 on CPUs with SHA instructions |
+
+Speed did not decide this, because reading the files takes far longer than hashing them.
+On a map of 36,785 tiles (9.8 GB), reading and hashing with SHA-256 took 26 seconds with 16 workers, of which hashing was less than 1 second.
+
+Changing the algorithm is safe, but changes every tile URL once, so visitors download the tiles they view again.
+
 ## Publishing order
 
 Upload the tiles before `tiles.json`.

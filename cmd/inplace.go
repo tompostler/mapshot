@@ -2,11 +2,10 @@ package cmd
 
 import (
 	"bytes"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"hash/crc32"
 	"os"
 	"path/filepath"
 	"strings"
@@ -52,8 +51,7 @@ func mergeTile(srcFile, dstFile string) (hash string, unchanged bool, err error)
 	if err != nil {
 		return "", false, err
 	}
-	sum := sha256.Sum256(content)
-	hash = hex.EncodeToString(sum[:4])
+	hash = fmt.Sprintf("%08x", crc32.ChecksumIEEE(content))
 	if old, err := os.ReadFile(dstFile); err == nil && bytes.Equal(old, content) {
 		return hash, true, nil
 	}
