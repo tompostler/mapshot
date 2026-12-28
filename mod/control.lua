@@ -66,6 +66,16 @@ function mapshot(params)
   local prefix = params.prefix .. savename .. "/"
   -- data_dir needs to be URL friendly, as that allows to avoid having to do URL encoding on it.
   local data_dir = "d-" .. unique_id
+  -- The directory the viewer loads, which differs from data_dir only for in-place renders.
+  local viewer_dir = data_dir
+  -- In-place renders are only requested by the CLI, which moves the content of staging_dir to inplace_dir once done.
+  -- See docs/inplace-render.md.
+  if params.inplace_dir then
+    data_dir = params.staging_dir
+    viewer_dir = params.inplace_dir
+    -- An interrupted render can have left tiles behind.
+    helpers.remove_path(prefix .. data_dir)
+  end
   local data_prefix = prefix .. data_dir .. "/"
   game.print("Mapshot '" .. prefix .. "' ...")
   log("Mapshot target " .. prefix)
@@ -106,6 +116,7 @@ function mapshot(params)
     surfaces = surface_infos,
     game_version = game_version,
     active_mods = active_mods,
+    tile_hashes = params.tile_hashes,
   }))
 
   -- Create the serving html.
@@ -117,9 +128,9 @@ function mapshot(params)
         -- This means something already URL encoded. The path contains slashes
         -- which are expected as-is, while other characters need to be
         -- encoded - so no broad naive encoding is possible.
-        -- data_dir is created in this script and made to not require URL encoding.
+        -- viewer_dir is made to not require URL encoding.
         -- This way, we can use it as-is, without needing URL encoding logic.
-        encoded_path = data_dir,
+        encoded_path = viewer_dir,
       }
       content = string.gsub(content, "__MAPSHOT_CONFIG_TOKEN__", helpers.table_to_json(config))
     end

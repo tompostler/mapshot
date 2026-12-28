@@ -59,6 +59,20 @@ If your Factorio data dir or binary location are not detected automatically, you
 Trees do not sway in CLI renders, so that tiles where nothing changed are identical from one render to the next.
 For this, Factorio runs with a temporary copy of your `config.ini`; to use a config of your own instead, pass `--factorio_extra_args "--config <path>"`.
 
+#### Rendering in place
+
+By default, each render creates a new directory.
+If you regularly publish the same map, use `--inplace` to update a single `d-latest` directory instead:
+
+```
+./mapshot render --inplace <savename>
+```
+
+Files of tiles that did not change are left untouched, so a tool comparing modification times or content only uploads the rest.
+See [Caching](#caching) for how to publish the result.
+
+Do not delete `d-latest` between renders, or every tile counts as changed.
+
 Steam version of Factorio is not supported for now - see https://github.com/Palats/mapshot/issues/21 for more details. If you have only a Steam version, you can still get a standalone version on factorio.com by linking your Steam account.
 
 > [!WARNING]
@@ -151,19 +165,35 @@ Within that directory, a directory will be created per save:
 
 Within a given `<savename>` directory, one subdirectory will be created everytime a mapshot is made. It is of the form `d-<hash>`, where the hash is computed based on many input to try to be as unique as possible. Those directories contain some more internal directories to organize the raw data.
 
+With `mapshot render --inplace`, that subdirectory is always `d-latest`. While rendering, there is also a temporary `d-staging`.
+
 ### Files
 
 Currently no files are created in the Mapshot output directory itself.
 
 In a `<savename>` directory, html and javascript files are created. It points to latest mapshot generated in that `<savename>` directory. Currently, accessing older mapshots require fiddling with `?path=xxx` URL query parameter.
 
-In a given mapshot directory (of the form `d-<hash>`), a `mapshot.json` file describes that specific render.
+In a given mapshot directory (of the form `d-<hash>`), a `mapshot.json` file describes that specific render. For in-place renders, `tiles.json` contains a hash of each tile, which the viewer adds to the tile URLs.
 
 ### Caching
 
-Generated `html` files are not meant to be cached, as they are potentially updated on each render. Javascript files can be cached as their name will change as needed. The `thumbnail.png` is used only as a favicon - while it might change in the future, it is not critical. Anything under a specific mapshot directory (`d-<hash>`) is immutable and can be cached indefinitely.
+Generated `html` files are not meant to be cached, as they are potentially updated on each render. Javascript files can be cached as their name will change as needed. The `thumbnail.png` is used only as a favicon - while it might change in the future, it is not critical. Anything under a specific mapshot directory (`d-<hash>`) can be cached indefinitely, unless you render the same save again with different parameters: this reuses the directory name.
 
-In practice, if adding a caching layer in front of `./mapshot serve`, everything can be cached as most of the content URLs contain hashes. Exceptions:
+For in-place renders (`d-latest`):
+
+* Tile URLs contain `?v=<hash>` and can be cached indefinitely. The cache must treat the query string as part of the URL.
+* `mapshot.json` and `tiles.json` change in place and must not be cached for long.
+* Upload the tiles first and everything else after, otherwise a cache can keep an old image under a new URL.
+
+For example, with Azure blob storage, the first command uploads new and changed tiles, and the second uploads the rest and removes what is gone:
+```
+azcopy sync <savename> <destination> --include-pattern "*.jpg"
+azcopy sync <savename> <destination> --delete-destination true
+```
+
+With Cloudflare in front of it, add a cache rule for requests whose URI path contains `/d-latest/` and whose query string contains `v=`, making them eligible for cache with a long edge and browser TTL.
+
+In practice, if adding a caching layer in front of `./mapshot serve`, everything can be cached as most of the content URLs contain hashes. Exceptions, on top of the in-place renders described above:
 
 * `/` (not subpaths) is the mapshot view HTML and listing UI. It changes rarely - on every new release of the mod. Caching is likely fine for hours. Note: this is content from the `serve` command, not the html/js files generated in `script-output`.
 * `/shots.json` is the list of available mapshots. It changes content in place everytime a new one mapshot is created. Caching should probably be short term to allow to see new content.

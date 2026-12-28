@@ -66,7 +66,14 @@ export interface MapshotJSON {
 
     // Rendering info per surface.
     surfaces: MapshotSurfaceJSON[];
+
+    // Name of the file with the content hash of each tile.
+    // Only set for in-place renders, where the URL of a tile must change with its content.
+    tile_hashes?: string,
 }
+
+// Content hash of each tile, by layer directory and then by "<x>_<y>".
+export type TileHashes = { [layer: string]: { [tile: string]: string } };
 
 // Information about a single exported rendered surface.
 export interface MapshotSurfaceJSON {

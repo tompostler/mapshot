@@ -3,6 +3,7 @@ Version: 0.0.30
 Date: 2026.12.28
   Changes:
     - Stop trees from swaying in CLI renders, so that tiles where nothing changed are identical from one render to the next.
+    - Add `--inplace` to CLI renders, to update a single output directory and leave the files of unchanged tiles untouched.
 
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.29

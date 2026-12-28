@@ -57,7 +57,7 @@ class Surface {
     tagsLayer: L.LayerGroup;
     debugLayer: L.LayerGroup;
 
-    constructor(config: common.MapshotConfig, si: common.MapshotSurfaceJSON) {
+    constructor(config: common.MapshotConfig, si: common.MapshotSurfaceJSON, tileHashes: common.TileHashes) {
         this.surfaceInfo = si;
 
         // .fallback comes from leaflet.tilelayer.fallback, which does not have types.
@@ -73,6 +73,15 @@ class Surface {
             minZoom: si.zoom_min - 4,
             maxZoom: si.zoom_max + 4,
         });
+
+        // Version the URL of each tile by its content, so that tiles can be cached forever even though in-place renders reuse their path.
+        // The fallback to lower zoom levels also goes through getTileUrl, and calling the original first sets coords.z to the zoom level used in the URL.
+        const getTileUrl = this.baseLayer.getTileUrl;
+        this.baseLayer.getTileUrl = function (coords: L.Coords) {
+            const url = getTileUrl.call(this, coords);
+            const hash = tileHashes[si.file_prefix + coords.z]?.[`${coords.x}_${coords.y}`];
+            return hash ? `${url}?v=${hash}` : url;
+        };
 
         // Layer: train stations
         let stationsLayers = [];
@@ -154,13 +163,13 @@ class Surface {
 
 }
 
-function run(config: common.MapshotConfig, info: common.MapshotJSON) {
+function run(config: common.MapshotConfig, info: common.MapshotJSON, tileHashes: common.TileHashes) {
     const layerControl = L.control.layers();
 
     const surfaces: Surface[] = [];
     const surfaceByKey: Map<string, Surface> = new Map();
     for (const si of info.surfaces) {
-        const s = new Surface(config, si);
+        const s = new Surface(config, si, tileHashes);
         surfaces.push(s);
         layerControl.addBaseLayer(s.baseLayer, si.surface_localised_name ?? si.surface_name);
         surfaceByKey.set(s.surfaceInfo.surface_idx.toString(), s);
@@ -268,12 +277,35 @@ function run(config: common.MapshotConfig, info: common.MapshotJSON) {
 
 // ------ Bootstrap ------
 
+// Load a JSON file next to the tiles.
+// In-place renders change those files without changing their URL, so always check that a cached copy is current.
+async function fetchJSON(config: common.MapshotConfig, name: string) {
+    const resp = await fetch(config.encoded_path + name, { cache: "no-cache" });
+    if (!resp.ok) {
+        throw new Error(`unable to load ${resp.url}: ${resp.status}`);
+    }
+    return resp.json();
+}
+
+// Load the content hash of each tile, if this render has them.
+async function fetchTileHashes(config: common.MapshotConfig, info: common.MapshotJSON): Promise<common.TileHashes> {
+    if (!info.tile_hashes) {
+        return {};
+    }
+    try {
+        return await fetchJSON(config, info.tile_hashes);
+    } catch (err) {
+        // Tiles also exist without a hash in their URL, so a possibly outdated map beats no map.
+        console.warn("No tile hashes, tiles might be outdated", err);
+        return {};
+    }
+}
+
 function load(config: common.MapshotConfig) {
     console.log("Config", config);
 
-    fetch(config.encoded_path + 'mapshot.json')
-        .then(resp => resp.json())
-        .then((info: common.MapshotJSON) => {
+    fetchJSON(config, 'mapshot.json')
+        .then(async (info: common.MapshotJSON) => {
             // Backward compatibility - try to load mapshot.json from data before
             // support for multiple surfaces.
 
@@ -299,7 +331,7 @@ function load(config: common.MapshotConfig) {
             }
 
             console.log("Map info", info);
-            run(config, info);
+            run(config, info, await fetchTileHashes(config, info));
         });
 }
 

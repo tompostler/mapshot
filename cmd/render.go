@@ -29,6 +29,7 @@ type RenderFlags struct {
 	jpgquality    int64
 	minjpgquality int64
 	surface       string
+	inplace       bool
 }
 
 // Register creates flags for the rendering parameters.
@@ -150,6 +151,11 @@ func render(ctx context.Context, factorioSettings *factorio.Settings, rf *Render
 	overridesData := rf.genOverrides()
 	overridesData["onstartup"] = runID
 	overridesData["savename"] = name
+	if rf.inplace {
+		overridesData["staging_dir"] = stagingDir
+		overridesData["inplace_dir"] = inplaceDir
+		overridesData["tile_hashes"] = tileHashesFile
+	}
 	if err := writeOverrides(overridesData, dstMapshot); err != nil {
 		return err
 	}
@@ -211,7 +217,10 @@ func render(ctx context.Context, factorioSettings *factorio.Settings, rf *Render
 	}
 	resultPrefix := string(rawDone)
 	glog.Infof("output at %s", resultPrefix)
-	fmt.Println("Output:", filepath.Join(fact.ScriptOutput(), resultPrefix))
+	output := filepath.Join(fact.ScriptOutput(), resultPrefix)
+	if !rf.inplace {
+		fmt.Println("Output:", output)
+	}
 
 	// Cleaning up done file now that we've read it.
 	err = os.Remove(doneFile)
@@ -221,6 +230,16 @@ func render(ctx context.Context, factorioSettings *factorio.Settings, rf *Render
 	err = <-errCh
 	if err != nil {
 		glog.Warningf("Factorio finished with an error; ignoring as rendering was done. Error: %v", err)
+	}
+
+	if rf.inplace {
+		dst := filepath.Join(filepath.Dir(output), inplaceDir)
+		stats, err := mergeInPlace(output, dst)
+		if err != nil {
+			return fmt.Errorf("unable to update %q: %w", dst, err)
+		}
+		fmt.Println("Output:", dst)
+		fmt.Printf("Tiles: %d unchanged, %d written, %d removed\n", stats.unchanged, stats.written, stats.removed)
 	}
 
 	return nil
@@ -239,5 +258,6 @@ var renderFlags = &RenderFlags{}
 
 func init() {
 	renderFlags.Register(cmdRender.PersistentFlags(), "")
+	cmdRender.PersistentFlags().BoolVar(&renderFlags.inplace, "inplace", false, "Update the same output directory on every render, leaving the files of unchanged tiles untouched, instead of creating a new directory.")
 	cmdRoot.AddCommand(cmdRender)
 }

@@ -49,6 +49,7 @@ This will run Factorio with customized list of mods, including the mapshot mod -
 ## Design notes
 
 - [docs/render-config.md](docs/render-config.md): why `render` runs Factorio with its own config.
+- [docs/inplace-render.md](docs/inplace-render.md): how `render --inplace` updates a map, and why tile URLs contain a hash.
 
 ## Regenerating files
 
