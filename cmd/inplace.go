@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 
 	"golang.org/x/sync/errgroup"
 )
@@ -64,8 +65,9 @@ func mergeTile(srcFile, dstFile string) (hash string, unchanged bool, err error)
 func mergeInPlace(staging, dst string) (mergeStats, error) {
 	var stats mergeStats
 
-	// Content hashes, by layer directory and then by tile key.
-	hashes := map[string]map[string]string{}
+	// List all tiles upfront, to know how many there are.
+	layerTiles := map[string][]os.DirEntry{}
+	total := 0
 	layers, err := os.ReadDir(staging)
 	if err != nil {
 		return stats, err
@@ -74,11 +76,24 @@ func mergeInPlace(staging, dst string) (mergeStats, error) {
 		if !layer.IsDir() {
 			continue
 		}
-		if err := os.MkdirAll(filepath.Join(dst, layer.Name()), 0755); err != nil {
-			return stats, err
-		}
 		tiles, err := os.ReadDir(filepath.Join(staging, layer.Name()))
 		if err != nil {
+			return stats, err
+		}
+		layerTiles[layer.Name()] = tiles
+		total += len(tiles)
+	}
+
+	fmt.Printf("Comparing %d tiles with the previous render...\n", total)
+	var compared atomic.Int64
+	defer reportProgress(func() {
+		fmt.Printf("Compared %d of %d tiles\n", compared.Load(), total)
+	})()
+
+	// Content hashes, by layer directory and then by tile key.
+	hashes := map[string]map[string]string{}
+	for layer, tiles := range layerTiles {
+		if err := os.MkdirAll(filepath.Join(dst, layer), 0755); err != nil {
 			return stats, err
 		}
 
@@ -92,7 +107,8 @@ func mergeInPlace(staging, dst string) (mergeStats, error) {
 				continue
 			}
 			grp.Go(func() error {
-				hash, unchanged, err := mergeTile(filepath.Join(staging, layer.Name(), tile.Name()), filepath.Join(dst, layer.Name(), tile.Name()))
+				hash, unchanged, err := mergeTile(filepath.Join(staging, layer, tile.Name()), filepath.Join(dst, layer, tile.Name()))
+				compared.Add(1)
 				merged[i] = mergedTile{key: key, hash: hash, unchanged: unchanged}
 				return err
 			})
@@ -114,7 +130,7 @@ func mergeInPlace(staging, dst string) (mergeStats, error) {
 			}
 		}
 		if len(layerHashes) > 0 {
-			hashes[layer.Name()] = layerHashes
+			hashes[layer] = layerHashes
 		}
 	}
 	if len(hashes) == 0 {

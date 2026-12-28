@@ -187,6 +187,12 @@ func render(ctx context.Context, factorioSettings *factorio.Settings, rf *Render
 		errCh <- fact.Run(execCtx, factorioArgs)
 	}()
 
+	start := time.Now()
+	stopProgress := reportProgress(func() {
+		fmt.Printf("Waiting for Factorio to load the save and render it (%s)\n", time.Since(start).Round(time.Second))
+	})
+	defer stopProgress()
+
 	// Wait for the `done` file to be created, indicating that the work is
 	// done.
 	for {
@@ -210,6 +216,7 @@ func render(ctx context.Context, factorioSettings *factorio.Settings, rf *Render
 			return fmt.Errorf("factorio exited early: %w", err)
 		}
 	}
+	stopProgress()
 	glog.Infof("done file %q now exists", doneFile)
 	rawDone, err := ioutil.ReadFile(doneFile)
 	if err != nil {
